@@ -9,6 +9,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'login_page.dart';
 import 'admin_dashboard.dart';
+import 'flood_search.dart';
+import 'ui_widgets.dart';
+import 'main.dart' show kUnilaBlue, kUnilaBlueDark;
 
 /// Halaman Utama / Form Pelaporan untuk mahasiswa.
 class HomePage extends StatefulWidget {
@@ -183,7 +186,23 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Form Pelaporan'),
+        flexibleSpace: const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [kUnilaBlue, kUnilaBlueDark],
+            ),
+          ),
+        ),
         actions: [
+          IconButton(
+            tooltip: 'Pencarian Lokasi Banjir',
+            icon: const Icon(Icons.water_drop_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const FloodSearchPage()),
+            ),
+          ),
           IconButton(
             tooltip: 'Dashboard Admin',
             icon: const Icon(Icons.dashboard_outlined),
@@ -205,23 +224,61 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Kartu identitas pelapor.
-                Card(
-                  elevation: 0,
-                  color: Colors.blue.shade50,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                  child: ListTile(
-                    leading: const CircleAvatar(child: Icon(Icons.person)),
-                    title: Text(_nama.isEmpty ? 'Mahasiswa' : _nama),
-                    subtitle: Text('NPM: $_npm'),
+                // Kartu identitas pelapor (header gradien).
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [kUnilaBlue, kUnilaBlueDark],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        radius: 26,
+                        backgroundColor: Colors.white,
+                        child: Icon(Icons.person, color: kUnilaBlue, size: 28),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Halo,',
+                              style: TextStyle(
+                                  color: Colors.white70, fontSize: 13),
+                            ),
+                            Text(
+                              _nama.isEmpty ? 'Mahasiswa' : _nama,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              'NPM: $_npm',
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 12.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 24),
 
-                const Text('Deskripsi Kerusakan',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
+                const SectionHeader(
+                  icon: Icons.description_outlined,
+                  title: 'Deskripsi Kerusakan',
+                  subtitle: 'Jelaskan kerusakan fasilitas sedetail mungkin',
+                ),
+                const SizedBox(height: 12),
                 TextField(
                   controller: _deskripsiController,
                   maxLines: 4,
@@ -232,9 +289,12 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const SizedBox(height: 24),
 
-                const Text('Foto Fasilitas',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
+                const SectionHeader(
+                  icon: Icons.photo_camera_outlined,
+                  title: 'Foto Fasilitas',
+                  subtitle: 'Lampirkan foto kondisi fasilitas',
+                ),
+                const SizedBox(height: 12),
 
                 // Preview foto (kotak sedang) bila sudah ada.
                 if (_foto != null)
